@@ -4,7 +4,7 @@ To compare model performance, we conducted an experiment reproducing 50 Node.js
 issues using two cheaper OpenAI mini models (GPT-5 mini, GPT-5.4 mini) and one
 newer premium model (GPT-5.5), benchmarked against the primary model used in
 this thesis (GPT-5.1). Results are shown in Table 1.
-The issues were reproduced using different LLMs listed in Table 1 and run on Node v24.13.1, Deno v2..3 and Bun v1.4.0.
+The issues were reproduced using different LLMs listed in Table 1 and run on Node v24.13.1, Deno v2.8.3 and Bun v1.4.0.
 
 | Model        | Resolved | Not yet fixed | Regression | Failed reproduction | Others | Repro Rate |  Cost |
 | ------------ | -------: | ------------: | ---------: | ------------------: | -----: | ---------: | ----: |
