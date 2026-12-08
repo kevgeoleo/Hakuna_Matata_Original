@@ -3,8 +3,7 @@
 We manually investigated the reproductions that failed in each runtime to identify trends.
 Exemplar issues and the reasoning behind them follow.
 
-## Node.js
-
+**Node.js**
 Starting with 19426 extracted issues, applying filtration left us with 724 issues, where irrelevant labels, duplicates, unplanned issues, cases without enough information, were removed.
 We randomly selected 60% of the remaining issues to run the next phases of our approach, resulting in 431 issues for further analysis.
 
@@ -14,7 +13,7 @@ There were 32 issues marked as regression bugs (row **Regression bug**), and 3 w
 The PoC generator and verifier do not take comments on issues as input, and some bugs are deemed to be "expected behavior" within the comments and are misclassified as regression bugs. Note that these issues all still label the bugs as "confirmed bug" or some other relevant label, in spite of the comments.
 The Node.js team also rejected bugs they considered to be related to V8 engine behavior.
 
-### Node.js: Unsuccessful Reproductions
+**Node.js: Unsuccessful Reproductions**
 
 We manually investigated issues that resulted in unsuccessful reproductions to identify trends.
 We identify exemplar issues and the reasoning behind them below:
@@ -29,7 +28,7 @@ We identify exemplar issues and the reasoning behind them below:
 6. Issue #33175: The absence of installed tools necessary for reproduction within a Linux container.
    This example requires emcc (Emscripten Compiler Frontend), which was not available in the container.
 
-## Deno
+**Deno**
 
 Starting with 13146 extracted issues, we were left with 1160 issues after filtering.
 We randomly picked 60% of these for further processing, for a total of 700 issues.
@@ -42,7 +41,7 @@ We also identified cases where developers fix incorrect documentation (Deno Issu
 Also, some issues were reported to Deno but are actually about some npm packages (Deno Issues #22801 and #25066).
 We also found a false regression bug due to expired or invalid TLS leaf certificate (Deno Issue #14579).
 
-### Deno: Unsuccessful Reproductions
+**Deno: Unsuccessful Reproductions**
 
 We manually investigated issues that resulted in unsuccessful reproductions to identify trends.
 We identify exemplar issues and the reasoning behind them below:
@@ -54,7 +53,7 @@ We identify exemplar issues and the reasoning behind them below:
 5. Deprecated npm packages or functionalities (Deno Issue #21062).
 6. Unable to recreate the complete environment needed for bug reproduction reliably (Deno Issue #19935).
 
-## Bun
+**Bun**
 
 Starting with 13013 extracted issues, we were left with 1148 issues after filtering.
 We randomly picked 60% of these for further processing, for a total again of 700 issues.
@@ -63,7 +62,7 @@ Out of 700 issues, 213 were unsuccessful reproductions, giving us a successful P
 Out of the 42 issues marked as regression bugs, 9 were confirmed as regression by the Bun team.
 As in other cases, issue comments are not input, so misclassifications can happen.
 
-### Bun: Unsuccessful Reproductions
+**Bun: Unsuccessful Reproductions**
 
 We manually investigated issues that resulted in unsuccessful reproductions to identify trends. We identify exemplar issues and the reasoning behind them below:
 
