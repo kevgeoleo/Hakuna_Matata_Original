@@ -4,6 +4,7 @@ We manually investigated the reproductions that failed in each runtime to identi
 Exemplar issues and the reasoning behind them follow.
 
 **Node.js**
+
 Starting with 19426 extracted issues, applying filtration left us with 724 issues, where irrelevant labels, duplicates, unplanned issues, cases without enough information, were removed.
 We randomly selected 60% of the remaining issues to run the next phases of our approach, resulting in 431 issues for further analysis.
 
