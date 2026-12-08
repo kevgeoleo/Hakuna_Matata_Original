@@ -3,42 +3,42 @@
 To compare model performance, we conducted an experiment reproducing 50 Node.js
 issues using two cheaper OpenAI mini models (GPT-5 mini, GPT-5.4 mini) and one
 newer premium model (GPT-5.5), benchmarked against the primary model used in
-this thesis (GPT-5.1). Results are shown in the per-model outcome table below.
-The issues were reproduced using different LLMs listed in that table and run on Node v24.13.1, Deno v2..3 and Bun v1.4.0.
+this thesis (GPT-5.1). Results are shown in Table 1.
+The issues were reproduced using different LLMs listed in Table 1 and run on Node v24.13.1, Deno v2..3 and Bun v1.4.0.
 
-| Model | Resolved | Not yet fixed | Regression | Failed reproduction | Others | Repro Rate | Cost |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| GPT-5 mini | 23 | 4 | 3 | 19 | 1 | 62% | $0.18 |
-| GPT-5.4 mini | 29 | 7 | 4 | 9 | 1 | 82% | $0.13 |
-| GPT-5.1 | 30 | 5 | 5 | 8 | 2 | 84% | $0.24 |
-| GPT-5.5 | 34 | 7 | 3 | 5 | 1 | 90% | $1.80 |
-| Z.ai GLM-5.2 | 24 | 5 | 3 | 16 | 2 | 68% | $0.00 |
-| Llama-70B | 8 | 7 | 16 | 19 | 0 | 62% | $0.00 |
+| Model        | Resolved | Not yet fixed | Regression | Failed reproduction | Others | Repro Rate |  Cost |
+| ------------ | -------: | ------------: | ---------: | ------------------: | -----: | ---------: | ----: |
+| GPT-5 mini   |       23 |             4 |          3 |                  19 |      1 |        62% | $0.18 |
+| GPT-5.4 mini |       29 |             7 |          4 |                   9 |      1 |        82% | $0.13 |
+| GPT-5.1      |       30 |             5 |          5 |                   8 |      2 |        84% | $0.24 |
+| GPT-5.5      |       34 |             7 |          3 |                   5 |      1 |        90% | $1.80 |
+| Z.ai GLM-5.2 |       24 |             5 |          3 |                  16 |      2 |        68% | $0.00 |
+| Llama-70B    |        8 |             7 |         16 |                  19 |      0 |        62% | $0.00 |
 
-*Table: Per-model outcome breakdown for PoC reproduction on 50 Node.js issues.*
+_Table 1: Per-model outcome breakdown for PoC reproduction on 50 Node.js issues._
 
 ```js
-import crypto from 'node:crypto';
+import crypto from "node:crypto";
 
-const { privateKey, publicKey } = crypto.generateKeyPairSync('x25519', {});
+const { privateKey, publicKey } = crypto.generateKeyPairSync("x25519", {});
 
-const sign = crypto.createSign('sha512');
-sign.update('some data to sign');
+const sign = crypto.createSign("sha512");
+sign.update("some data to sign");
 sign.end();
 const signature = sign.sign(privateKey);
-console.log('Signature:', signature.toString('hex'));
+console.log("Signature:", signature.toString("hex"));
 
-const verify = crypto.createVerify('sha512');
-verify.update('some data to sign');
+const verify = crypto.createVerify("sha512");
+verify.update("some data to sign");
 verify.end();
-console.log('Verify:', verify.verify(publicKey, signature));
+console.log("Verify:", verify.verify(publicKey, signature));
 ```
 
-*Figure: PoC for Node issue #53742*
+_Figure 1: PoC for Node issue #53742_
 
 ```js
 // Llama
-const { ReadableStream } = require('web-streams-polyfill');
+const { ReadableStream } = require("web-streams-polyfill");
 const original = new ReadableStream();
 const transfer = structuredClone(original, { transfer: [original] });
 console.log(Object.getPrototypeOf(transfer) === ReadableStream.prototype);
@@ -49,7 +49,7 @@ const transfer = structuredClone(original, { transfer: [original] });
 console.log(Object.getPrototypeOf(transfer) === ReadableStream.prototype);
 ```
 
-*Figure: PoC for Node issue #54603*
+_Figure 2: PoC for Node issue #54603_
 
 The results show a clear performance gap for the older GPT-5 mini (62% repro
 rate), while GPT-5.4 mini achieves performance comparable to GPT-5.1 (82% vs.
@@ -65,32 +65,32 @@ misclassification. The model labels failed reproductions under incorrect
 categories rather than `bad_repro`, artificially boosting its apparent
 success rate. Two representative examples illustrate this pattern.
 
-For example, consider Node issue #54603 shown in the figure above. Rather
+For example, consider Node issue #54603 shown in Fig 2. Rather
 than reproducing the original bug, Llama introduces an external npm package
 (`web-streams-polyfill`) not present in the original report, causing the
 PoC to fail with a dependency error.
 GPT-5.5, by contrast, produces a self-contained PoC that correctly prints `true`, confirming the issue is reproducible.
 Despite being a clear reproduction failure, Llama misclassifies this as a regression bug.
-Consider Node issue #53742 (figure above), which is another example where Llama misclassifies an issue output.
+Consider Node issue #53742 (Fig. 1), which is another example where Llama misclassifies an issue output.
 Both Llama and GPT-5.5 generated the same PoC, which throws an `operation not supported` error (the expected behavior) upon execution.
 GPT-5.5 correctly classifies this as `fixed`, whereas Llama
 misclassifies it as `regression_bug`.
 
-| Failure Category | GPT-5-mini | GPT-5.4-mini | GPT-5.1 | GPT-5.5 | ZAI | Llama | Total |
-|---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| Verifier Misclassification | 4 | 1 | 1 | 0 | 5 | 0 | 11 |
-| Malformed JSON Output | 1 | 1 | 0 | 1 | 1 | 18 | 22 |
-| PoC Incorrect | 11 | 5 | 5 | 2 | 5 | 1 | 29 |
-| Deprecated Functionality Used | 1 | 1 | 1 | 1 | 1 | 0 | 5 |
-| External Tooling Dependency | 1 | 0 | 0 | 1 | 1 | 0 | 3 |
-| TLS Handshake Failure | 1 | 0 | 1 | 0 | 1 | 0 | 3 |
-| Missing Credentials | 0 | 1 | 0 | 0 | 0 | 0 | 1 |
-| No Output Generated | 0 | 0 | 0 | 0 | 2 | 0 | 2 |
-| **Total** | **19** | **9** | **8** | **5** | **16** | **19** | **76** |
+| Failure Category              | GPT-5-mini | GPT-5.4-mini | GPT-5.1 | GPT-5.5 |  ZAI   | Llama  | Total  |
+| ----------------------------- | :--------: | :----------: | :-----: | :-----: | :----: | :----: | :----: |
+| Verifier Misclassification    |     4      |      1       |    1    |    0    |   5    |   0    |   11   |
+| Malformed JSON Output         |     1      |      1       |    0    |    1    |   1    |   18   |   22   |
+| PoC Incorrect                 |     11     |      5       |    5    |    2    |   5    |   1    |   29   |
+| Deprecated Functionality Used |     1      |      1       |    1    |    1    |   1    |   0    |   5    |
+| External Tooling Dependency   |     1      |      0       |    0    |    1    |   1    |   0    |   3    |
+| TLS Handshake Failure         |     1      |      0       |    1    |    0    |   1    |   0    |   3    |
+| Missing Credentials           |     0      |      1       |    0    |    0    |   0    |   0    |   1    |
+| No Output Generated           |     0      |      0       |    0    |    0    |   2    |   0    |   2    |
+| **Total**                     |   **19**   |    **9**     |  **8**  |  **5**  | **16** | **19** | **76** |
 
-*Table: Categorization of PoC reproduction failures by LLM.*
+_Table 2: Categorization of PoC reproduction failures by LLM._
 
-The table above shows the different categories of failed reproductions for each LLM Model.
+Table 2 shows the different categories of failed reproductions for each LLM Model.
 Out of 19 bad reproductions in Llama, 18 were due to malformed JSON output from PoC verifier.
 Beyond that, all LLM models generate incorrect PoCs (row 3) that do not reproduce the buggy behavior.
 This is predominantly due to factors like: Use of CJS Syntax within ESM files, LLM failing to produce all required files and missing commands within PoC.
