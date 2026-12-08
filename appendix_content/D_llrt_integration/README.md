@@ -27,7 +27,7 @@ _Table 1: Result of LLRT integration into Cross runtime pipeline_
 
 We crawled GitHub issues for LLRT and collected 294 issues. After identifying six relevant labels and filtering by label, 59 issues remained.
 An LLM-based filter was then applied, resulting in 35 issues.
-The PoC generator prompt was modified to fit LLRT-related issues and is provided in the appendix on the LLRT PoC generator prompt.
+The PoC generator prompt was modified to fit LLRT-related issues and is provided in the appendix G.
 The results of running the PoC generator on these issues are shown in the Original runtime testing rows of Table 1.
 Of the 35 issues given to the PoC reproduction step, 7 could not be reproduced, giving a successful PoC reproduction rate of 80%. The remaining 28 issues were run on Node.js, Deno, and Bun.
 The cross-runtime verification step revealed 11 interesting cases (output discrepancy and translated bug), shown in the Cross-runtime testing rows of Table 1.
@@ -36,7 +36,7 @@ Table 2 shows the detailed token consumption and cost breakdown for each stage o
 The entire experiment cost less than a dollar in LLM tokens ($0.39), owing to the smaller number of issues processed.
 As with the previous cross-runtime experiment, the PoC generation stage cost the most, at $0.193.
 Part of the cost reduction is also due to the absence of an LLM in the translation layer: instead, Python-based import translation was used, following the same approach applied to Node.js in the earlier cross-runtime experiment.
-The LLM was instructed within the PoC generator stage itself to generate cross-compatible code (see the appendix on the LLRT PoC generator prompt for the prompt).
+The LLM was instructed within the PoC generator stage itself to generate cross-compatible code (see the appendix G for the prompt).
 
 |          | Filter Input | Filter Output | PoC Generation Input | PoC Generation Output | Verifier Input | Verifier Output | Translator Input | Translator Output | Cross Runtime Verifier Input | Cross Runtime Verifier Output |      Cost |
 | -------- | -----------: | ------------: | -------------------: | --------------------: | -------------: | --------------: | ---------------: | ----------------: | ---------------------------: | ----------------------------: | --------: |
